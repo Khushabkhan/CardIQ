@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
+import { CONSENT_VERSION } from "@/lib/consent";
 import { signOut } from "./actions";
 
 const NAV = [
@@ -14,8 +15,9 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   if (!user) redirect("/login");
   const { count } = await supabase
     .from("consents")
-    .select("id", { count: "exact", head: true });
-  if (!count) redirect("/consent");
+    .select("id", { count: "exact", head: true })
+    .eq("version", CONSENT_VERSION);
+  if (!count) redirect("/consent"); // also re-asks when the consent text changes
 
   return (
     <div className="flex min-h-screen flex-col">

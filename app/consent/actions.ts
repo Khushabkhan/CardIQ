@@ -3,8 +3,7 @@
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
 import { audit } from "@/lib/audit";
-
-const CONSENT_VERSION = "v1";
+import { CONSENT_VERSION } from "@/lib/consent";
 
 export async function acceptConsent(form: FormData) {
   const { supabase, user } = await requireUser();

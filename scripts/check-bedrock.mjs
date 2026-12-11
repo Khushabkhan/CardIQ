@@ -1,23 +1,24 @@
 // Run: node --env-file=.env.local scripts/check-bedrock.mjs
-// Sends one tiny request to Claude on Bedrock to confirm the key, region and model work.
-import { AnthropicBedrockMantle } from "@anthropic-ai/bedrock-sdk";
-
-const model = process.env.BEDROCK_MODEL || "anthropic.claude-sonnet-5-5";
-if (!process.env.AWS_BEARER_TOKEN_BEDROCK) {
+// Sends one tiny request to the configured Bedrock model (Converse API) to confirm key, region and model.
+const model = process.env.BEDROCK_MODEL || "us.amazon.nova-pro-v1:0";
+const region = process.env.AWS_REGION || "us-east-1";
+const token = process.env.AWS_BEARER_TOKEN_BEDROCK;
+if (!token) {
   console.error("AWS_BEARER_TOKEN_BEDROCK is not set in .env.local");
   process.exit(1);
 }
-try {
-  const client = new AnthropicBedrockMantle(); // reads AWS_BEARER_TOKEN_BEDROCK + AWS_REGION
-  const res = await client.messages.create({
-    model,
-    max_tokens: 256,
-    output_config: { effort: "low" },
-    messages: [{ role: "user", content: "Reply with just the word OK." }],
-  });
-  const text = res.content.find((b) => b.type === "text")?.text ?? "";
-  console.log(`✓ Bedrock works. Region ${process.env.AWS_REGION}, model ${model}, reply: ${text.trim()}`);
-} catch (e) {
-  console.error(`✗ Bedrock call failed (${e.status ?? "no status"}): ${e.message}`);
+const res = await fetch(`https://bedrock-runtime.${region}.amazonaws.com/model/${encodeURIComponent(model)}/converse`, {
+  method: "POST",
+  headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+  body: JSON.stringify({
+    messages: [{ role: "user", content: [{ text: "Reply with just the word OK." }] }],
+    inferenceConfig: { maxTokens: 20 },
+  }),
+});
+const json = await res.json().catch(() => ({}));
+if (!res.ok) {
+  console.error(`✗ Bedrock call failed (${res.status}): ${json.message ?? res.statusText}`);
   process.exit(1);
 }
+const text = (json.output?.message?.content ?? []).map((c) => c.text).join("").trim();
+console.log(`✓ Bedrock works. Region ${region}, model ${model}, reply: ${text}`);

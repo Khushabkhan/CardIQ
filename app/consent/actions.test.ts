@@ -44,7 +44,7 @@ describe("acceptConsent", () => {
   it("ticked checkbox ('on') writes consent + audit row and goes home", async () => {
     await expect(acceptConsent(form("on"))).rejects.toThrow("REDIRECT:/");
     expect(inserts.map((i) => i.table)).toEqual(["consents", "audit_log"]);
-    expect(inserts[0].row).toMatchObject({ user_id: "u1", version: "v1", ai_processing: true });
+    expect(inserts[0].row).toMatchObject({ user_id: "u1", version: "v2", ai_processing: true });
   });
 
   it("unticked checkbox (field absent) asks to tick, writes nothing", async () => {

@@ -38,7 +38,8 @@ export default async function ConsentPage({ searchParams }: PageProps<"/consent"
       <section className="card space-y-2" aria-labelledby="ai">
         <h2 id="ai" className="font-medium">AI processing</h2>
         <p className="text-muted">
-          We use an AI model (Claude, by Anthropic) to suggest spending categories,
+          We use an AI model hosted on Amazon Web Services (Amazon Bedrock; currently Amazon
+          Nova, possibly Anthropic Claude) to suggest spending categories,
           read purchase questions and write report summaries. Before any text is sent,
           we remove card numbers, names, addresses and phone numbers. AI output is shown
           as an observation, never as a financial fact. All money figures are calculated
