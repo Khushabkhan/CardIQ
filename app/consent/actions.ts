@@ -9,13 +9,17 @@ const CONSENT_VERSION = "v1";
 export async function acceptConsent(form: FormData) {
   const { supabase, user } = await requireUser();
   if (!user) redirect("/login");
-  if (form.get("agree") !== "on") redirect("/consent?error=1");
+  // An unticked checkbox is absent from FormData; a ticked one submits "on".
+  if (form.get("agree") !== "on") redirect("/consent?error=unticked");
   const { error } = await supabase.from("consents").insert({
     user_id: user.id,
     version: CONSENT_VERSION,
     ai_processing: true,
   });
-  if (error) redirect("/consent?error=2");
+  if (error) {
+    console.error("consent insert failed:", error.code, error.message);
+    redirect("/consent?error=save");
+  }
   await audit(supabase, user.id, "consent.accepted", { version: CONSENT_VERSION });
   redirect("/");
 }

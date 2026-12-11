@@ -7,6 +7,11 @@ const COLLECTED = [
   ["An activity log (consent, uploads, exports)", "So you can see what happened to your data."],
 ];
 
+const ERRORS: Record<string, string> = {
+  unticked: "Please tick the box to continue.",
+  save: "We could not save your consent. Please try again; if it keeps failing, the database may not be set up.",
+};
+
 export default async function ConsentPage({ searchParams }: PageProps<"/consent">) {
   const { error } = await searchParams;
   return (
@@ -52,7 +57,9 @@ export default async function ConsentPage({ searchParams }: PageProps<"/consent"
           <input type="checkbox" name="agree" required className="mt-1 size-4 accent-accent" />
           <span>I understand and agree to this, including AI processing of redacted text.</span>
         </label>
-        {error && <p role="alert" className="text-danger">Please tick the box to continue.</p>}
+        {typeof error === "string" && ERRORS[error] && (
+          <p role="alert" className="text-danger">{ERRORS[error]}</p>
+        )}
         <button className="btn">Agree and continue</button>
       </form>
     </main>
