@@ -2,7 +2,7 @@
 // Sends one tiny request to Claude on Bedrock to confirm the key, region and model work.
 import { AnthropicBedrockMantle } from "@anthropic-ai/bedrock-sdk";
 
-const model = process.env.BEDROCK_MODEL || "anthropic.claude-opus-5-5";
+const model = process.env.BEDROCK_MODEL || "anthropic.claude-sonnet-5-5";
 if (!process.env.AWS_BEARER_TOKEN_BEDROCK) {
   console.error("AWS_BEARER_TOKEN_BEDROCK is not set in .env.local");
   process.exit(1);
