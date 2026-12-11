@@ -30,6 +30,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
               </li>
             ))}
           </ul>
+          <Link href="/upload" className="btn px-3 py-1.5 text-sm">Upload statement</Link>
           <form action={signOut}>
             <button className="text-sm text-muted hover:text-fg">Sign out</button>
           </form>
