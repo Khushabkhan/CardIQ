@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/supabase/server";
 import { loadReportData } from "@/lib/data/report";
 import { categoryShares, monthOf, spendByMonth, topMerchants } from "@/lib/engine/spend";
 import { findRecurring } from "@/lib/engine/recurring";
+import { splitRecurring } from "@/lib/engine/recurring-split";
 import { cardCosts } from "@/lib/engine/costs";
 import { buildFacts, monthLabel, monthShort } from "@/lib/engine/facts";
 import { inr, pct } from "@/lib/format";
@@ -35,6 +36,7 @@ export default async function ReportPage({ searchParams }: PageProps<"/report">)
   const monthTxns = data.txns.filter((t) => monthOf(t.date) === selected.month);
   const shares = categoryShares(monthTxns);
   const recurring = findRecurring(data.txns);
+  const recurringSplit = splitRecurring(recurring);
   const costs = cardCosts(data.txns, data.statements);
   const monthCost = costs.months.find((c) => c.month === selected.month);
   const facts = buildFacts({
@@ -66,7 +68,7 @@ export default async function ReportPage({ searchParams }: PageProps<"/report">)
       <div className="flex flex-wrap items-end gap-3">
         <h1 className="text-2xl font-semibold">Spending report</h1>
         <SampleBadge show={data.sample} />
-        <form method="get" className="ml-auto flex items-end gap-2">
+        <form method="get" className="flex w-full items-end gap-2 sm:ml-auto sm:w-auto">
           <div>
             <label htmlFor="month" className="label">Month</label>
             <select id="month" name="month" defaultValue={selected.month} className="input">
@@ -132,13 +134,33 @@ export default async function ReportPage({ searchParams }: PageProps<"/report">)
         </div>
       </section>
 
-      <section aria-labelledby="rec-h" className="card">
-        <h2 id="rec-h" className="mb-3 text-lg font-medium">Recurring charges</h2>
-        <RecurringTable rows={recurring} />
+      <section aria-labelledby="rec-h" className="space-y-3">
+        <div>
+          <h2 id="rec-h" className="text-lg font-medium">Recurring charges</h2>
+          <p className="text-xs text-muted">
+            Same merchant, amount within ±10%, 3 or more months in a row. Yearly = typical monthly amount × 12 (an estimate).
+          </p>
+        </div>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <div className="card">
+            <h3 className="mb-2 font-medium">Subscriptions</h3>
+            <RecurringTable rows={recurringSplit.subscriptions} empty="No recurring subscriptions found." />
+          </div>
+          <div className="card">
+            <h3 className="mb-2 font-medium">Regular habits</h3>
+            <RecurringTable rows={recurringSplit.habits} empty="No other regular spending found." />
+          </div>
+        </div>
       </section>
 
-      <section aria-labelledby="cost-h" className="card">
-        <h2 id="cost-h" className="mb-3 text-lg font-medium">Cost of using your cards</h2>
+      <section aria-labelledby="cost-h" className="card space-y-3">
+        <div>
+          <h2 id="cost-h" className="text-lg font-medium">Cost of using your cards</h2>
+          <p className="text-xs text-muted">
+            Grouped by month like the rest of this report: fees and GST by the date they were charged.
+            Finance charges (interest) have no transaction date, so they are grouped by <strong className="font-medium text-fg">statement date</strong>.
+          </p>
+        </div>
         <CostTable months={costs.months} total={costs.total} />
       </section>
     </div>

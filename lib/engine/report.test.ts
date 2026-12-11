@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { categoryShares, prevMonth, spendByMonth, topMerchants, type ReportTxn } from "./spend";
 import { findRecurring } from "./recurring";
 import { cardCosts, classifyFee } from "./costs";
-import { fillTemplate, isSafeTemplate, samePlaceholders, templateFor } from "./narrative";
+import { splitRecurring } from "./recurring-split";
+import { fillTemplate, isSafeTemplate, noExtraSentences, samePlaceholders, templateFor } from "./narrative";
 import { buildFacts, monthLabel, monthShort } from "./facts";
 import { normaliseMerchant } from "./merchant";
 import { SAMPLE_STATEMENTS } from "@/lib/parser/fixtures/sample";
@@ -118,19 +119,39 @@ describe("cardCosts", () => {
     expect(classifyFee("IGST 18% ON FOREX MARKUP")).toBe("forexGst");
     expect(classifyFee("CROSS CURRENCY MARKUP")).toBe("forexMarkup");
     expect(classifyFee("LATE PAYMENT FEE")).toBe("fees");
-    expect(classifyFee("IGST 18% ON LATE PAYMENT FEE")).toBe("fees");
+    expect(classifyFee("IGST 18% ON LATE PAYMENT FEE")).toBe("feesGst");
+    expect(classifyFee("IGST 18% ON FINANCE CHARGES")).toBe("interestGst");
+    expect(classifyFee("CGST ON INTEREST")).toBe("interestGst");
+    expect(classifyFee("ANNUAL FEE")).toBe("fees");
   });
 
-  it("sample statements: per month and total", () => {
+  it("sample statements: every line, per month and total", () => {
     const s = SAMPLE_STATEMENTS;
     const r = cardCosts(s.flatMap((x) => x.txns), s.map((x) => ({ statementDate: x.statementDate, finance: x.finance })));
-    // Sep: markup 58.74 + GST 10.57; Nov: late fee 500 + GST 90; Dec: GST on finance 74.22 + finance 412.35
+    const z = { fees: 0, feesGst: 0, interest: 0, interestGst: 0, forexMarkup: 0, forexGst: 0 };
     expect(r.months).toEqual([
-      { month: "2026-09", fees: 0, interest: 0, forexMarkup: 58.74, forexGst: 10.57, total: 69.31 },
-      { month: "2026-11", fees: 590, interest: 0, forexMarkup: 0, forexGst: 0, total: 590 },
-      { month: "2026-12", fees: 74.22, interest: 412.35, forexMarkup: 0, forexGst: 0, total: 486.57 },
+      // Sep (txn date): forex markup 58.74 + GST on it 10.57 = 69.31
+      { ...z, month: "2026-09", forexMarkup: 58.74, forexGst: 10.57, total: 69.31 },
+      // Nov (txn date): late fee 500 + GST on it 90 = 590
+      { ...z, month: "2026-11", fees: 500, feesGst: 90, total: 590 },
+      // Dec (statement date 2026-12-01): finance charges 412.35 + GST on them 74.22 = 486.57
+      { ...z, month: "2026-12", interest: 412.35, interestGst: 74.22, total: 486.57 },
     ]);
-    expect(r.total).toEqual({ month: "total", fees: 664.22, interest: 412.35, forexMarkup: 58.74, forexGst: 10.57, total: 1145.88 });
+    // 500 + 90 + 412.35 + 74.22 + 58.74 + 10.57 = 1145.88
+    expect(r.total).toEqual({
+      month: "total", fees: 500, feesGst: 90, interest: 412.35, interestGst: 74.22,
+      forexMarkup: 58.74, forexGst: 10.57, total: 1145.88,
+    });
+  });
+});
+
+describe("splitRecurring", () => {
+  it("subscriptions vs regular habits by category", () => {
+    const r = (merchant: string, category: string | null) => ({ merchant, category, typical: 1, months: [], yearly: 12 });
+    expect(splitRecurring([r("NETFLIX", "Subscriptions"), r("SWIGGY", "Food & Dining"), r("X", null)])).toEqual({
+      subscriptions: [r("NETFLIX", "Subscriptions")],
+      habits: [r("SWIGGY", "Food & Dining"), r("X", null)],
+    });
   });
 });
 
@@ -140,7 +161,7 @@ describe("narrative", () => {
     shares: [{ category: "Shopping", share: 0.25 }],
     recurring: [{ merchant: "NETFLIX", category: null, typical: 649, months: [], yearly: 7788 },
                 { merchant: "SPOTIFY", category: null, typical: 119, months: [], yearly: 1428 }],
-    costs: { month: "2026-11", fees: 590, interest: 0, forexMarkup: 0, forexGst: 0, total: 590 },
+    costs: { month: "2026-11", fees: 500, feesGst: 90, interest: 0, interestGst: 0, forexMarkup: 0, forexGst: 0, total: 590 },
     cardCount: 1,
   });
 
@@ -184,5 +205,25 @@ describe("samePlaceholders", () => {
     expect(samePlaceholders("{a} and {b}", "{b}, then {a}")).toBe(true);
     expect(samePlaceholders("{a} and {b}", "{a} changed")).toBe(false);
     expect(samePlaceholders("{a}", "{a} {a}")).toBe(false);
+  });
+});
+
+describe("narrative guards", () => {
+  it("rejects added filler sentences", () => {
+    const t = "In {month} you spent {spend}. Top was {topCategory}.";
+    expect(noExtraSentences(t, "{month}: {spend} spent, mostly {topCategory}.")).toBe(true);
+    expect(noExtraSentences(t, "In {month} you spent {spend}. Top was {topCategory}. This gives a clear overview.")).toBe(false);
+  });
+
+  it("never names Uncategorised as the top category", () => {
+    const f = buildFacts({
+      month: { month: "2026-10", total: 100, refunds: 0, byCard: {}, change: null },
+      shares: [{ category: "Uncategorised", share: 0.7 }, { category: "Shopping", share: 0.3 }],
+      recurring: [], cardCount: 1,
+    });
+    expect([f.topCategory, f.topCategoryShare]).toEqual(["Shopping", "30.0%"]);
+    const none = buildFacts({ month: { month: "2026-10", total: 100, refunds: 0, byCard: {}, change: null },
+      shares: [{ category: "Uncategorised", share: 1 }], recurring: [], cardCount: 1 });
+    expect(none.topCategory).toBe("");
   });
 });

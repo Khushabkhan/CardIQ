@@ -36,3 +36,9 @@ export function samePlaceholders(original: string, reworded: string): boolean {
   const keys = (s: string) => [...s.matchAll(PLACEHOLDER)].map((m) => m[1]).sort().join(",");
   return keys(original) === keys(reworded);
 }
+
+const sentences = (s: string) => (s.match(/[.!?](\s|$)/g) ?? []).length;
+
+/** The rewording may not add sentences (no filler, no new claims). */
+export const noExtraSentences = (original: string, reworded: string) =>
+  sentences(reworded) <= sentences(original);

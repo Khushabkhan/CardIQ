@@ -1,16 +1,16 @@
 import { z } from "zod";
-import { fillTemplate, isSafeTemplate, samePlaceholders, type Facts } from "@/lib/engine/narrative";
+import { fillTemplate, isSafeTemplate, noExtraSentences, samePlaceholders, type Facts } from "@/lib/engine/narrative";
 import { getAiCall, type AiCall } from "./client";
 import { TtlCache } from "./cache";
 import { callJson } from "./json";
 
 const SYSTEM = `You reword a short spending-summary template for a personal finance app used in India.
 Rules:
-- The placeholders already contain the figures and directions (for example {change} becomes "down 5.0%").
+- The placeholders already contain the figures and directions (for example {change} becomes "a decrease of 5.0%").
 - Keep EVERY placeholder listed by the user exactly once, exactly as written. Never drop one, never add one.
 - Do NOT write any numbers, amounts, currency, percentages, or number words.
 - Do NOT describe direction or size (no up/down/higher/lower/increase/decrease/more/less).
-- No advice, no judgement, no new facts. At most 4 short sentences, plain friendly English.
+- No advice, no judgement, no new facts, no extra sentences: use at most as many sentences as the template. Plain friendly English.
 Reply with JSON only: {"text":"<reworded template>"}`;
 
 const schema = z.object({ text: z.string().max(800) });
@@ -36,7 +36,7 @@ export async function writeNarrative(
     const keys = [...new Set([...template.matchAll(/\{(\w+)\}/g)].map((x) => `{${x[1]}}`))].join(" ");
     const user = `Placeholders to keep: ${keys}\nTemplate: ${template}`;
     const { text } = await callJson(call, { system: SYSTEM, user, maxTokens: 400 }, schema, { deadlineMs: 8000 });
-    if (!isSafeTemplate(text, facts) || !samePlaceholders(template, text)) return plain;
+    if (!isSafeTemplate(text, facts) || !samePlaceholders(template, text) || !noExtraSentences(template, text)) return plain;
     cache.set(template, text);
     return { text: fillTemplate(text, facts), aiWorded: true };
   } catch (e) {

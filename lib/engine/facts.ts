@@ -18,7 +18,7 @@ export function buildFacts(i: {
   cardCount: number;
 }): Facts {
   const { month: m } = i;
-  const top = i.shares[0];
+  const top = i.shares.find((s) => s.category !== "Uncategorised"); // never name "Uncategorised" as a category
   const change = m.change === null ? "" :
     Math.abs(m.change) < 0.0005 ? "no change" :
     `${m.change > 0 ? "an increase" : "a decrease"} of ${pct(Math.abs(m.change))}`;
