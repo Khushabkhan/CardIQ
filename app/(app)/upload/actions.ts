@@ -5,8 +5,9 @@ import { requireUser } from "@/lib/supabase/server";
 import { statementSchema } from "@/lib/parser/schema";
 import { reconcile } from "@/lib/parser/reconcile";
 import { audit } from "@/lib/audit";
+import { normaliseMerchant } from "@/lib/engine/merchant";
 
-export type SaveResult = { ok: true } | { ok: false; error: string };
+export type SaveResult = { ok: true; statementId: string } | { ok: false; error: string };
 
 /** Saves a reviewed statement. The uploaded file and password never reach the server. */
 export async function saveStatement(
@@ -62,6 +63,7 @@ export async function saveStatement(
   const rows = s.txns.map((t) => ({
     user_id: user.id, statement_id: statementId, card_id: card.id,
     date: t.date, description: t.description, amount: t.amount,
+    merchant: normaliseMerchant(t.description, t.kind),
     kind: t.kind, currency: t.currency ?? null,
   }));
   const r = s.rewards;
@@ -82,5 +84,5 @@ export async function saveStatement(
     statement_id: statementId, source: s.source, reconciled: rec.ok, txns: rows.length,
   });
   revalidatePath("/", "layout");
-  return { ok: true };
+  return { ok: true, statementId };
 }

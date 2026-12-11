@@ -5,6 +5,7 @@ import { signOut } from "./actions";
 
 const NAV = [
   { href: "/", label: "Overview" },
+  { href: "/ledger", label: "Ledger" },
   { href: "/settings", label: "Settings" },
 ];
 

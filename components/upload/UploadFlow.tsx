@@ -5,6 +5,8 @@ import Link from "next/link";
 import { parser, type ParsedStatement, type Txn } from "@/lib/parser";
 import { reconcile } from "@/lib/parser/reconcile";
 import { saveStatement } from "@/app/(app)/upload/actions";
+import { runCategorisation, type CategoriseOutcome } from "@/app/(app)/ledger/actions";
+import { CategoriseSummary } from "@/components/ledger/CategoriseSummary";
 import { SampleBadge } from "@/components/SampleBadge";
 import { ReconcileBanner } from "./ReconcileBanner";
 import { SummaryEditor } from "./SummaryEditor";
@@ -19,7 +21,8 @@ export function UploadFlow({ products }: { products: string[] }) {
   const [product, setProduct] = useState("");
   const [confirmed, setConfirmed] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState<string | null>(null); // saved statement id
+  const [outcome, setOutcome] = useState<CategoriseOutcome | null>(null);
   const [parsing, setParsing] = useState(false);
   const [saving, startSave] = useTransition();
 
@@ -36,7 +39,7 @@ export function UploadFlow({ products }: { products: string[] }) {
       setDraft(rest);
       setRows(txns.map((t) => ({ ...t, key: crypto.randomUUID() })));
       setConfirmed(false);
-      setSaved(false);
+      setSaved(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not read this file.");
     } finally {
@@ -49,20 +52,34 @@ export function UploadFlow({ products }: { products: string[] }) {
     const statement: ParsedStatement = { ...draft, txns: rows.map(({ date, description, amount, kind, currency }) => ({ date, description, amount, kind, currency })) };
     startSave(async () => {
       const res = await saveStatement(statement, product.trim(), confirmed);
-      if (res.ok) {
-        setSaved(true);
-        setDraft(null);
-      } else setError(res.error);
+      if (!res.ok) return setError(res.error);
+      setSaved(res.statementId);
+      setDraft(null);
+      setOutcome(null);
+      setOutcome(await runCategorisation([res.statementId]));
     });
   }
 
   if (saved) {
     return (
-      <section className="card space-y-3" role="status">
-        <h2 className="font-medium">✓ Statement saved</h2>
+      <section className="card space-y-3">
+        <h2 className="font-medium" role="status">✓ Statement saved</h2>
+        {outcome ? (
+          <CategoriseSummary outcome={outcome} />
+        ) : (
+          <p role="status" aria-busy="true" className="flex items-center gap-2 text-muted">
+            <span className="size-4 animate-spin rounded-full border-2 border-accent border-t-transparent" aria-hidden />
+            Categorising transactions…
+          </p>
+        )}
         <div className="flex flex-wrap gap-3">
-          <Link href="/" className="btn">Go to overview</Link>
-          <button className="btn-ghost" onClick={() => setSaved(false)}>Upload another</button>
+          <Link href="/ledger" className="btn">View ledger</Link>
+          {outcome && !outcome.ok && (
+            <button className="btn-ghost" onClick={async () => { setOutcome(null); setOutcome(await runCategorisation([saved])); }}>
+              Retry categorisation
+            </button>
+          )}
+          <button className="btn-ghost" onClick={() => setSaved(null)}>Upload another</button>
         </div>
       </section>
     );
