@@ -96,3 +96,39 @@ describe("categoriseMerchants", () => {
     expect(call.mock.calls[0][0].user).toBe("Merchants:\n0. UPI/[NAME]/[UPI-ID]");
   });
 });
+
+describe("writeNarrative", async () => {
+  const { writeNarrative } = await import("./narrative");
+  const facts = { month: "November 2026", spend: "₹10,083.50", topCategory: "Shopping" };
+  const tpl = "In {month} you spent {spend}. Your largest category was {topCategory}.";
+
+  it("no AI → template filled from facts", async () => {
+    expect(await writeNarrative(tpl, facts, { call: null })).toEqual({
+      text: "In November 2026 you spent ₹10,083.50. Your largest category was Shopping.", aiWorded: false,
+    });
+  });
+
+  it("safe rewording is used, figures still inserted by template", async () => {
+    const call = vi.fn().mockResolvedValue('{"text":"{month}: total spend {spend}, mostly {topCategory}."}');
+    expect(await writeNarrative(tpl, facts, { call })).toEqual({
+      text: "November 2026: total spend ₹10,083.50, mostly Shopping.", aiWorded: true,
+    });
+  });
+
+  it("rewording that invents a figure is rejected", async () => {
+    const call = vi.fn().mockResolvedValue('{"text":"You spent {spend}, about 10% more than usual."}');
+    const r = await writeNarrative(tpl + " ", facts, { call }); // different template → no cache hit
+    expect(r.aiWorded).toBe(false);
+    expect(r.text).toContain("₹10,083.50");
+  });
+});
+
+describe("writeNarrative keeps every figure", async () => {
+  const { writeNarrative } = await import("./narrative");
+  it("rewording that drops a placeholder is rejected", async () => {
+    const facts = { month: "Nov", spend: "₹1.00", change: "down 5.0%" };
+    const call = vi.fn().mockResolvedValue('{"text":"In {month} you spent {spend}. There was a change."}');
+    const r = await writeNarrative("In {month} you spent {spend}, {change}.", facts, { call });
+    expect(r).toEqual({ text: "In Nov you spent ₹1.00, down 5.0%.", aiWorded: false });
+  });
+});
