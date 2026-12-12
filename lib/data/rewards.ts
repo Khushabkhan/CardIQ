@@ -58,7 +58,7 @@ export async function loadRewardsData(supabase: SupabaseClient) {
     expired: e.expired == null ? null : Number(e.expired), closing: Number(e.closing), expiringSoon: e.expiring_soon,
   })).sort((a, b) => a.statementDate.localeCompare(b.statementDate));
 
-  return { products, overrides, ownedRows, ownedProducts, cards: cardList, rewardRows, txns: report.txns, sample: report.sample };
+  return { products, overrides, ownedRows, ownedProducts, cards: cardList, rewardRows, txns: report.txns, statements: report.statements, sample: report.sample };
 }
 
 type DbEntry = {
