@@ -45,7 +45,7 @@ export default async function LedgerPage({ searchParams }: PageProps<"/ledger">)
   if (all.length === 0) {
     return (
       <div className="space-y-6">
-        <h1 className="text-2xl font-semibold">Ledger</h1>
+        <div className="mr-auto"><h1 className="text-[28px] font-semibold tracking-tight">Ledger</h1><p className="mt-1 text-sm text-fg-2">Every transaction across your statements.</p></div>
         <section className="card space-y-4 text-center">
           <p className="text-muted">No transactions yet. Upload a statement to fill your ledger.</p>
           <Link href="/upload" className="btn">Upload statement</Link>
@@ -63,8 +63,8 @@ export default async function LedgerPage({ searchParams }: PageProps<"/ledger">)
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-semibold">Ledger</h1>
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="mr-auto"><h1 className="text-[28px] font-semibold tracking-tight">Ledger</h1><p className="mt-1 text-sm text-fg-2">Every transaction across your statements.</p></div>
         <SampleBadge show={rows.some((r) => r.sample)} />
       </div>
       {needsWork > 0 && <CategoriseButton count={needsWork} />}

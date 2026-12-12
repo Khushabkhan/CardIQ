@@ -1,34 +1,159 @@
 @import "tailwindcss";
 
-@theme {
-  --color-bg: #0b0d10;
-  --color-surface: #14181d;
-  --color-border: #262c34;
-  --color-fg: #e6e8eb;
-  --color-muted: #9aa3ad;
-  --color-accent: #2dd4bf;
-  --color-danger: #f87171;
+/* Light/dark switch: data-theme on <html>, set before paint by the script in app/layout.tsx. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Theme values. Light follows the CardIQ prototype; dark is its matching set. */
+:root {
+  --page: #fafaf8;
+  --card: #ffffff;
+  --sunken: #f7f5f0;
+  --hover: #f2f0eb;
+  --border: #e7e5e0;
+  --border-strong: #d9d7d1;
+  --ink: #14171a;
+  --ink-2: #5f6670;
+  --muted: #8a919b;
+  --brand: #3730a3;
+  --brand-ink: #ffffff;
+  --brand-soft: #eef0fa;
+  --brand-ring: rgba(55, 48, 163, 0.22);
+  --ok: #047857;
+  --ok-soft: #e6f4ee;
+  --ok-line: #c6e6d4;
+  --warn: #9a3412;
+  --warn-soft: #fbead7;
+  --warn-line: #f0cba1;
+  --amber: #8a5a0b;
+  --amber-soft: #fbf2e1;
+  --amber-line: #f2e2be;
+  --bad: #b91c1c;
+  --bad-soft: #fbeaea;
+  --bad-line: #f2c8c8;
+  --info: #1e40af;
+  --info-soft: #e8ecfb;
+  --chart-1: #0f9e8e; /* first card colour, see CARD_COLORS in lib/data/report.ts */
+  --shadow: 0 1px 2px rgba(20, 23, 26, 0.04), 0 6px 20px rgba(20, 23, 26, 0.06);
+  color-scheme: light;
 }
 
-html {
+[data-theme="dark"] {
+  --page: #0e1014;
+  --card: #16191f;
+  --sunken: #12151a;
+  --hover: #1f232b;
+  --border: #2a2f37;
+  --border-strong: #3a404a;
+  --ink: #e8eaed;
+  --ink-2: #aab1bb;
+  --muted: #8a929d;
+  --brand: #a5b4fc;
+  --brand-ink: #14171a;
+  --brand-soft: #23264a;
+  --brand-ring: rgba(165, 180, 252, 0.3);
+  --ok: #34d399;
+  --ok-soft: #10261f;
+  --ok-line: #1f4a3a;
+  --warn: #fdba74;
+  --warn-soft: #2b1d12;
+  --warn-line: #5a3a1f;
+  --amber: #fcd34d;
+  --amber-soft: #2a2312;
+  --amber-line: #574616;
+  --bad: #f87171;
+  --bad-soft: #2b1517;
+  --bad-line: #5c2a2d;
+  --info: #93c5fd;
+  --info-soft: #152238;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
   color-scheme: dark;
 }
 
-body {
-  background: var(--color-bg);
-  color: var(--color-fg);
+/* Tailwind tokens. Old names (bg, surface, fg, accent, danger) are kept so every page follows the theme. */
+@theme inline {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --color-bg: var(--page);
+  --color-surface: var(--card);
+  --color-sunken: var(--sunken);
+  --color-hover: var(--hover);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-fg: var(--ink);
+  --color-fg-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-accent: var(--brand);
+  --color-accent-ink: var(--brand-ink);
+  --color-accent-soft: var(--brand-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-ok-line: var(--ok-line);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-warn-line: var(--warn-line);
+  --color-amber: var(--amber);
+  --color-amber-soft: var(--amber-soft);
+  --color-amber-line: var(--amber-line);
+  --color-danger: var(--bad);
+  --color-danger-soft: var(--bad-soft);
+  --color-danger-line: var(--bad-line);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
 }
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+h1, h2, h3 { letter-spacing: -0.01em; }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--brand);
   outline-offset: 2px;
+  border-radius: 6px;
 }
 
+details > summary { cursor: pointer; list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::before { content: "▸ "; color: var(--muted); }
+details[open] > summary::before { content: "▾ "; }
+
+@keyframes fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.page-fade { animation: fadein 0.18s ease-out; }
+@media (prefers-reduced-motion: reduce) { .page-fade { animation: none; } }
+
 @layer components {
-  .card { @apply rounded-xl border border-border bg-surface p-5; }
-  .btn { @apply inline-flex items-center justify-center rounded-lg bg-accent px-4 py-2 font-medium text-bg hover:opacity-90 disabled:opacity-50; }
-  .btn-ghost { @apply inline-flex items-center justify-center rounded-lg border border-border px-4 py-2 hover:bg-white/5; }
-  .btn-danger { @apply inline-flex items-center justify-center rounded-lg bg-danger px-4 py-2 font-medium text-bg hover:opacity-90 disabled:opacity-50; }
-  .input { @apply w-full rounded-lg border border-border bg-bg px-3 py-2 text-fg placeholder:text-muted; }
-  .label { @apply mb-1 block text-sm text-muted; }
+  .card { @apply rounded-2xl border border-border bg-surface p-5; box-shadow: var(--shadow); }
+  .btn { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-[10px] border border-accent bg-accent px-4 text-sm font-medium text-accent-ink transition-opacity hover:opacity-90 disabled:opacity-50; }
+  .btn-ghost { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-[10px] border border-border bg-surface px-4 text-sm font-medium text-fg transition-colors hover:bg-hover disabled:opacity-50; }
+  .btn-danger { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-[10px] border border-danger bg-danger px-4 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50; }
+  .btn-sm { @apply min-h-[34px] rounded-lg px-3 text-[13px]; }
+  .input { @apply min-h-11 w-full rounded-[10px] border border-border bg-surface px-3 text-[15px] text-fg placeholder:text-muted focus:border-accent focus:outline-none; }
+  .input:focus { box-shadow: 0 0 0 3px var(--brand-ring); }
+  .label { @apply mb-1.5 block text-[13px] font-medium text-fg-2; }
+  .meta { @apply text-xs text-muted; }
+  .pill { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-surface px-2.5 py-1 text-xs font-medium text-fg-2; }
+  .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.75; }
+  .pill-amber { @apply border-amber-line bg-amber-soft text-amber; }
+  .pill-orange { @apply border-warn-line bg-warn-soft text-warn; }
+  .pill-ok { @apply border-ok-line bg-ok-soft text-ok; }
+  .pill-bad { @apply border-danger-line bg-danger-soft text-danger; }
+  .pill-brand { @apply border-accent/30 bg-accent-soft text-accent; }
+  .notice-orange { @apply rounded-[10px] border border-warn-line bg-warn-soft p-3 text-sm text-warn; }
+  .notice-amber { @apply rounded-[10px] border border-amber-line bg-amber-soft p-3 text-sm text-amber; }
+  .notice-ok { @apply rounded-[10px] border border-ok-line bg-ok-soft p-3 text-sm text-ok; }
+  .notice-bad { @apply rounded-[10px] border border-danger-line bg-danger-soft p-3 text-sm text-danger; }
+  .stat-label { @apply text-[13px] text-fg-2; }
+  .stat-value { @apply mt-1.5 text-2xl font-semibold tracking-tight text-fg; }
+  .chip { @apply inline-flex items-center rounded-md bg-hover px-2 py-0.5 text-[11px] font-medium text-fg-2; }
+  /* Tables: uppercase muted header on a sunken band, roomy rows. */
+  .t { @apply w-full border-collapse text-sm; }
+  .t thead th { @apply border-b border-border bg-sunken px-3 py-2.5 text-xs font-medium uppercase tracking-wide text-muted; }
+  .t tbody th, .t tfoot th { @apply font-medium; }
+  .t tbody th, .t tbody td, .t tfoot th, .t tfoot td { @apply border-b border-border px-3 py-3 align-middle; }
+  .t tbody tr:last-child td { @apply border-b-0; }
+  .t tbody tr:hover { @apply bg-sunken; }
 }

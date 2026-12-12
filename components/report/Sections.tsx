@@ -16,8 +16,8 @@ export function CategoryBars({ shares }: { shares: { category: string; amount: n
             <span>{s.category}</span>
             <span className="tabular-nums text-muted">{inr(s.amount)} · {pct(s.share)}</span>
           </div>
-          <div className="mt-1 h-2 rounded-full bg-white/5" aria-hidden>
-            <div className="h-2 rounded-full bg-[#0f9e8e]" style={{ width: `${Math.max(0, Math.min(1, s.share)) * 100}%` }} />
+          <div className="mt-1 h-2 rounded-full bg-hover" aria-hidden>
+            <div className="h-2 rounded-full bg-[var(--chart-1)]" style={{ width: `${Math.max(0, Math.min(1, s.share)) * 100}%` }} />
           </div>
         </li>
       ))}
@@ -27,7 +27,7 @@ export function CategoryBars({ shares }: { shares: { category: string; amount: n
 
 export function MerchantTable({ rows }: { rows: { merchant: string; amount: number; count: number }[] }) {
   return (
-    <table className="w-full text-sm">
+    <table className="t w-full text-sm">
       <thead className="text-left text-muted">
         <tr><th scope="col" className={th}>Merchant</th><th scope="col" className={`${th} text-right`}>Purchases</th><th scope="col" className={`${th} whitespace-nowrap text-right`}>Net spend</th></tr>
       </thead>
@@ -47,7 +47,7 @@ export function RecurringTable({ rows, empty }: { rows: Recurring[]; empty: stri
   const total = rows.reduce((a, r) => a + Math.round(r.yearly * 100), 0) / 100;
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[480px] text-sm">
+      <table className="t w-full min-w-[480px] text-sm">
         <thead className="text-left text-muted">
           <tr>
             <th scope="col" className={th}>Merchant</th><th scope="col" className={`${th} text-right`}>Typical / month</th>
@@ -80,7 +80,7 @@ export function CostTable({ months, total }: { months: CostRow[]; total: CostRow
   const stick = "sticky left-0 bg-surface";
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-sm">
+      <table className="t w-full text-sm">
         <thead className="text-muted">
           <tr>
             <th scope="col" className={`${th} ${stick} text-left`}>Item</th>

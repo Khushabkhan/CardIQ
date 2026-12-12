@@ -38,7 +38,7 @@ export default function LoginPage() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center p-6">
-      <h1 className="mb-1 text-2xl font-semibold">
+      <h1 className="mb-1 text-[22px] font-semibold">
         Card<span className="text-accent">IQ</span>
       </h1>
       <p className="mb-6 text-muted">

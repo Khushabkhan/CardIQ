@@ -8,7 +8,7 @@ import { UnverifiedBadge } from "@/components/rewards/UnverifiedBadge";
 
 export type CatalogGroup = { title: string; products: Product[] };
 
-const NOT_CONFIRMED = <span className="text-orange-300">Not confirmed</span>;
+const NOT_CONFIRMED = <span className="text-warn">Not confirmed</span>;
 
 export function CardCatalog({ groups, owned }: { groups: CatalogGroup[]; owned: string[] }) {
   const [q, setQ] = useState("");
@@ -71,7 +71,7 @@ function CardRow({ p, owned }: { p: Product; owned: boolean }) {
               </p>
               {r.notes && <p className="text-xs text-muted">{r.notes}</p>}
               <p className="text-xs text-muted">
-                {isUnverified(r) ? <span className="text-orange-300">Unverified</span> : `Verified ${r.verifiedOn}`}
+                {isUnverified(r) ? <span className="text-warn">Unverified</span> : `Verified ${r.verifiedOn}`}
                 {r.sourceUrl && <> · <a href={r.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-accent underline">Source</a></>}
               </p>
             </li>

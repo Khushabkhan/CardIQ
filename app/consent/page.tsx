@@ -16,7 +16,7 @@ export default async function ConsentPage({ searchParams }: PageProps<"/consent"
   const { error } = await searchParams;
   return (
     <main className="mx-auto max-w-2xl space-y-6 p-6">
-      <h1 className="text-2xl font-semibold">Before you start</h1>
+      <h1 className="text-[28px] font-semibold tracking-tight">Before you start</h1>
       <section className="card space-y-3" aria-labelledby="what">
         <h2 id="what" className="font-medium">What we collect and why</h2>
         <ul className="space-y-2">

@@ -89,7 +89,7 @@ function Ranking({ r }: { r: Extract<AdviceResult, { ok: true }> }) {
         <UnverifiedBadge show={r.unverified} />
       </div>
       {r.rows.some((a) => a.forexUnknown) && (
-        <p role="note" className="rounded-lg border border-orange-400/40 bg-orange-400/10 p-3 text-sm text-orange-200">
+        <p role="note" className="notice-orange">
           Some cards&apos; forex markup is not confirmed. It is counted as ₹0 below, so those cards may rank higher than they should.
         </p>
       )}
@@ -98,7 +98,7 @@ function Ranking({ r }: { r: Extract<AdviceResult, { ok: true }> }) {
           <li key={a.productKey} className={`card space-y-2 ${i === 0 ? "border-accent" : ""}`}>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <p className="font-medium">
-                {i + 1}. {a.label} {i === 0 && <span className="ml-1 rounded-full bg-accent px-2 py-0.5 text-xs text-bg">Best</span>}
+                {i + 1}. {a.label} {i === 0 && <span className="pill pill-brand ml-1">Best</span>}
               </p>
               <p className="text-lg font-semibold tabular-nums">{inr(a.net)}</p>
             </div>
@@ -109,14 +109,14 @@ function Ranking({ r }: { r: Extract<AdviceResult, { ok: true }> }) {
                     <>
                       {inr(l.spend)} × {pts(l.rate)} pts/₹100 ({l.ruleCategory === "default" ? "everything else" : l.ruleCategory}) = {pts(l.points)} pts
                       {l.capKey && a.capUsedBefore[l.capKey] > 0 && <> · {pts(a.capUsedBefore[l.capKey])} cap points already used this month</>}
-                      {l.capped && <strong className="text-orange-300"> (cap reached)</strong>}
+                      {l.capped && <strong className="text-warn"> (cap reached)</strong>}
                     </>
                   ) : <>{inr(l.spend)} earns nothing (no earning rule, or cap used up)</>}
                 </li>
               ))}
               <li>Value: {pts(a.points)} pts × {inr(a.pointValue)} = {inr(a.value)}</li>
               {a.markup > 0 && <li>Forex markup {a.forexPct}%: −{inr(a.markup)} · GST 18% on markup: −{inr(a.markupGst)}</li>}
-              {a.forexUnknown && <li className="text-orange-300">Forex markup: Not confirmed (counted as ₹0, so this card may look better than it is)</li>}
+              {a.forexUnknown && <li className="text-warn">Forex markup: Not confirmed (counted as ₹0, so this card may look better than it is)</li>}
               <li className="text-fg">Net value: {inr(a.net)}</li>
             </ul>
           </li>

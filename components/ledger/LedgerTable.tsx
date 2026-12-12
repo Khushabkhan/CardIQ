@@ -16,7 +16,7 @@ const KIND_LABEL: Record<LedgerTxn["kind"], string> = {
 export function LedgerTable({ rows }: { rows: LedgerRow[] }) {
   return (
     <div className="card overflow-x-auto p-0">
-      <table className="w-full min-w-[760px] text-sm">
+      <table className="t w-full min-w-[760px] text-sm">
         <caption className="sr-only">Transactions</caption>
         <thead className="text-left text-muted">
           <tr>
@@ -36,9 +36,9 @@ export function LedgerTable({ rows }: { rows: LedgerRow[] }) {
                 <div className="text-xs text-muted">{t.description}</div>
                 <div className="mt-1 flex flex-wrap gap-1">
                   {KIND_LABEL[t.kind] && (
-                    <span className="rounded bg-white/10 px-1.5 py-0.5 text-xs">{KIND_LABEL[t.kind]}</span>
+                    <span className="chip ml-0">{KIND_LABEL[t.kind]}</span>
                   )}
-                  {t.currency && <span className="rounded bg-white/10 px-1.5 py-0.5 text-xs">{t.currency}</span>}
+                  {t.currency && <span className="chip ml-0">{t.currency}</span>}
                   <SampleBadge show={t.sample} />
                 </div>
               </td>

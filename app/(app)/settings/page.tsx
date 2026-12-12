@@ -9,7 +9,7 @@ export default async function Settings({ searchParams }: PageProps<"/settings">)
   const { error } = await searchParams;
   return (
     <div className="max-w-2xl space-y-6">
-      <h1 className="text-2xl font-semibold">Settings</h1>
+      <div className="mr-auto"><h1 className="text-[28px] font-semibold tracking-tight">Settings</h1><p className="mt-1 text-sm text-fg-2">Export your data or delete your account.</p></div>
 
       <section className="card space-y-3" aria-labelledby="export">
         <h2 id="export" className="font-medium">Export my data</h2>

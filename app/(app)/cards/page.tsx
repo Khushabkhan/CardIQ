@@ -36,8 +36,8 @@ export default async function MyCardsPage({ searchParams }: PageProps<"/cards">)
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">My cards</h1>
-        <p className="text-muted">Add the cards you hold. Rewards and the advisor compare your spending across them.</p>
+        <h1 className="text-[28px] font-semibold tracking-tight">My cards</h1>
+        <p className="mt-1 text-sm text-fg-2">Add the cards you hold. Rewards and the advisor compare your spending across them.</p>
       </div>
       {msg && <p role={msg[1] ? "alert" : "status"} className={msg[1] ? "text-danger" : "text-accent"}>{msg[0]}</p>}
 

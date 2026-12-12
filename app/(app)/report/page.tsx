@@ -23,7 +23,7 @@ export default async function ReportPage({ searchParams }: PageProps<"/report">)
   if (!months.length) {
     return (
       <div className="space-y-6">
-        <h1 className="text-2xl font-semibold">Spending report</h1>
+        <div className="mr-auto"><h1 className="text-[28px] font-semibold tracking-tight">Spending report</h1><p className="mt-1 text-sm text-fg-2">Monthly spending, categories and recurring charges.</p></div>
         <section className="card space-y-4 text-center">
           <p className="text-muted">No spending yet. Upload a statement to see your report.</p>
           <Link href="/upload" className="btn">Upload statement</Link>
@@ -66,7 +66,7 @@ export default async function ReportPage({ searchParams }: PageProps<"/report">)
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end gap-3">
-        <h1 className="text-2xl font-semibold">Spending report</h1>
+        <div className="mr-auto"><h1 className="text-[28px] font-semibold tracking-tight">Spending report</h1><p className="mt-1 text-sm text-fg-2">Monthly spending, categories and recurring charges.</p></div>
         <SampleBadge show={data.sample} />
         <form method="get" className="flex w-full items-end gap-2 sm:ml-auto sm:w-auto">
           <div>
@@ -98,7 +98,7 @@ export default async function ReportPage({ searchParams }: PageProps<"/report">)
           <SpendChart rows={rows} series={series} />
           <details className="mt-3 text-sm">
             <summary className="cursor-pointer text-muted">Show as table</summary>
-            <table className="mt-2 w-full">
+            <table className="t mt-2 w-full">
               <thead className="text-left text-muted">
                 <tr>
                   <th scope="col" className="p-2 font-normal">Month</th>

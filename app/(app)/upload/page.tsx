@@ -8,7 +8,7 @@ export default async function UploadPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Upload statement</h1>
+      <div className="mr-auto"><h1 className="text-[28px] font-semibold tracking-tight">Upload statement</h1><p className="mt-1 text-sm text-fg-2">Read it in your browser, check that it reconciles, then save.</p></div>
       <UploadFlow products={products} />
     </div>
   );

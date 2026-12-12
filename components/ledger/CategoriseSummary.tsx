@@ -14,7 +14,7 @@ export function CategoriseSummary({ outcome }: { outcome: CategoriseOutcome }) {
         {c.override ? `, ${c.override} by your choices` : ""}, {c.fallback} set to Other.
       </p>
       {outcome.notice && (
-        <p className="rounded-lg border border-amber-400/40 bg-amber-400/10 p-3 text-sm text-amber-200">
+        <p className="notice-amber">
           {outcome.notice}
         </p>
       )}

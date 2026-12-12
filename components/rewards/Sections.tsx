@@ -20,7 +20,7 @@ const num = "p-2 text-right tabular-nums whitespace-nowrap";
 export function EfficiencyTable({ rows }: { rows: EfficiencyRow[] }) {
   return (
     <div className="card overflow-x-auto">
-      <table className="w-full min-w-[720px] text-sm">
+      <table className="t w-full min-w-[720px] text-sm">
         <thead className="text-muted">
           <tr>
             <th scope="col" className={`${th} text-left`}>Category</th>
@@ -81,7 +81,7 @@ function Working({ title, legs }: { title: string; legs: Leg[] }) {
             {monthShort(l.month)}: {l.productKey ? (
               <>
                 {inr(l.spend)} on {l.label} × {pts(l.rate)}/₹100 = {pts(l.points)} pts
-                {l.capped && <> <strong className="text-orange-300">(cap reached)</strong></>} × {inr(l.pointValue)} = {inr(l.value)}
+                {l.capped && <> <strong className="text-warn">(cap reached)</strong></>} × {inr(l.pointValue)} = {inr(l.value)}
               </>
             ) : <>{inr(l.spend)} earns nothing (no earning rule on your cards) = {inr(0)}</>}
           </li>

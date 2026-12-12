@@ -19,9 +19,9 @@ export async function Narrative({ facts }: { facts: Facts }) {
 export function NarrativeSkeleton() {
   return (
     <section className="card space-y-2" aria-busy="true" aria-label="Writing summary">
-      <div className="h-4 w-24 animate-pulse rounded bg-white/10" />
-      <div className="h-4 w-full animate-pulse rounded bg-white/10" />
-      <div className="h-4 w-2/3 animate-pulse rounded bg-white/10" />
+      <div className="h-4 w-24 animate-pulse rounded bg-hover" />
+      <div className="h-4 w-full animate-pulse rounded bg-hover" />
+      <div className="h-4 w-2/3 animate-pulse rounded bg-hover" />
     </section>
   );
 }

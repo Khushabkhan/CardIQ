@@ -7,7 +7,7 @@ import { todayIST } from "@/lib/date";
 import { SampleBadge } from "@/components/SampleBadge";
 
 const TONE: Record<Status["kind"], string> = {
-  "on-time": "text-accent", late: "text-orange-300", unpaid: "text-danger", due: "text-fg", overdue: "text-danger",
+  "on-time": "text-ok", late: "text-warn", unpaid: "text-danger", due: "text-fg", overdue: "text-danger",
 };
 
 export default async function PaymentsPage() {
@@ -17,7 +17,7 @@ export default async function PaymentsPage() {
   if (!data.statements.length) {
     return (
       <div className="space-y-6">
-        <h1 className="text-2xl font-semibold">Payments</h1>
+        <div className="mr-auto"><h1 className="text-[28px] font-semibold tracking-tight">Payments</h1><p className="mt-1 text-sm text-fg-2">Due dates, payment status and payment habits.</p></div>
         <section className="card space-y-4 text-center">
           <p className="text-muted">No statements yet. Upload one to track due dates and payments.</p>
           <Link href="/upload" className="btn">Upload statement</Link>
@@ -33,8 +33,8 @@ export default async function PaymentsPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-semibold">Payments</h1>
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="mr-auto"><h1 className="text-[28px] font-semibold tracking-tight">Payments</h1><p className="mt-1 text-sm text-fg-2">Due dates, payment status and payment habits.</p></div>
         <SampleBadge show={data.sample} />
       </div>
 
@@ -75,7 +75,7 @@ export default async function PaymentsPage() {
       <section aria-labelledby="h-h" className="card space-y-3">
         <h2 id="h-h" className="text-lg font-medium">History</h2>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] text-sm">
+          <table className="t w-full min-w-[760px] text-sm">
             <thead className="text-muted">
               <tr>
                 {["Card", "Due date", "Total due", "Paid date", "Amount paid", "On time", "Late fee", "Interest"].map((h, i) => (
@@ -91,7 +91,7 @@ export default async function PaymentsPage() {
                   <td className="p-2 text-right">{inr(o.totalDue)}</td>
                   <td className="p-2 whitespace-nowrap">{o.paidDate ?? "—"}</td>
                   <td className="p-2 text-right">{o.known ? inr(o.amountPaid) : "—"}</td>
-                  <td className="p-2">{o.onTime == null ? <span className="text-muted">Not known yet</span> : o.onTime ? "Yes" : <span className="text-orange-300">No</span>}</td>
+                  <td className="p-2">{o.onTime == null ? <span className="text-muted">Not known yet</span> : o.onTime ? "Yes" : <span className="text-warn">No</span>}</td>
                   <td className="p-2 text-right">{o.known ? inr(o.lateFee) : "—"}</td>
                   <td className="p-2 text-right">{o.known ? inr(o.interest) : "—"}</td>
                 </tr>

@@ -10,7 +10,7 @@ export function CategoriseButton({ count }: { count: number }) {
   const [outcome, setOutcome] = useState<CategoriseOutcome | null>(null);
 
   return (
-    <section className="card space-y-3 border-amber-400/40">
+    <section className="card space-y-3 border-amber-line">
       <p>
         {count} transaction{count === 1 ? " is" : "s are"} uncategorised or set to “Other” by default.
       </p>

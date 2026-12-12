@@ -25,7 +25,7 @@ export function TxnEditor({ rows, setRows }: Props) {
       </div>
       <p className="mb-3 text-sm text-muted">Positive = charge, negative = credit (payment or refund).</p>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[720px] text-sm">
+        <table className="t w-full min-w-[720px] text-sm">
           <thead className="text-left text-muted">
             <tr>
               <th className="p-1 font-normal">Date</th><th className="p-1 font-normal">Description</th>

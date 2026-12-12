@@ -91,7 +91,7 @@ export function UploadFlow({ products }: { products: string[] }) {
         <div>
           <label htmlFor="file" className="label">Statement file (PDF)</label>
           <input id="file" name="file" type="file" accept=".pdf,application/pdf" required
-            className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-white/10 file:px-3 file:py-2 file:text-fg" />
+            className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-hover file:px-3 file:py-2 file:text-fg" />
         </div>
         <div>
           <label htmlFor="password" className="label">PDF password (if any)</label>

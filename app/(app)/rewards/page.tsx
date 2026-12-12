@@ -23,7 +23,7 @@ export default async function RewardsPage({ searchParams }: PageProps<"/rewards"
   if (!data.cards.length && !data.ownedProducts.length) {
     return (
       <div className="space-y-6">
-        <h1 className="text-2xl font-semibold">Rewards</h1>
+        <div className="mr-auto"><h1 className="text-[28px] font-semibold tracking-tight">Rewards</h1><p className="mt-1 text-sm text-fg-2">Points by card, their value, and what you may have left on the table.</p></div>
         <section className="card space-y-4 text-center">
           <p className="text-muted">No cards yet. Upload a statement, or tell us which cards you hold.</p>
           <div className="flex justify-center gap-2">
@@ -45,8 +45,8 @@ export default async function RewardsPage({ searchParams }: PageProps<"/rewards"
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-semibold">Rewards</h1>
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="mr-auto"><h1 className="text-[28px] font-semibold tracking-tight">Rewards</h1><p className="mt-1 text-sm text-fg-2">Points by card, their value, and what you may have left on the table.</p></div>
         <SampleBadge show={data.sample} />
         <UnverifiedBadge show={unverified} />
       </div>
@@ -78,7 +78,7 @@ export default async function RewardsPage({ searchParams }: PageProps<"/rewards"
               </div>
               {!rows.length ? <p className="text-muted">No reward summary on this card&apos;s statements.</p> : (
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[760px] text-sm">
+                  <table className="t w-full min-w-[760px] text-sm">
                     <thead className="text-muted">
                       <tr>
                         {["Statement", "Opening", "Earned", "Redeemed", "Adjusted", "Expired", "Closing"].map((h, i) => (
@@ -118,13 +118,13 @@ export default async function RewardsPage({ searchParams }: PageProps<"/rewards"
       </section>
 
       <section aria-labelledby="eff-h" className="space-y-4">
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-end gap-3">
           <h2 id="eff-h" className="text-lg font-medium">Reward efficiency</h2>
           <span className="rounded-full border border-border px-2 py-0.5 text-xs text-muted">Estimate</span>
           <UnverifiedBadge show={unverified} />
         </div>
         {unverified && (
-          <p role="note" className="rounded-lg border border-orange-400/40 bg-orange-400/10 p-3 text-sm text-orange-200">
+          <p role="note" className="notice-orange">
             Unverified rules: these figures use card rules that have not been checked against the issuer. Treat them as placeholders.
           </p>
         )}
