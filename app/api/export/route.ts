@@ -4,7 +4,7 @@ import { audit } from "@/lib/audit";
 
 const TABLES = [
   "profiles", "consents", "cards", "statements", "transactions",
-  "category_overrides", "reward_entries", "audit_log",
+  "category_overrides", "reward_entries", "owned_products", "audit_log",
 ] as const;
 
 export async function GET() {

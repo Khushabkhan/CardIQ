@@ -20,3 +20,7 @@ export function inrCompact(n: number): string {
   if (a >= 1e3) return f(a / 1e3, "K");
   return `${s}₹${Math.round(a)}`;
 }
+
+const ptsFmt = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 });
+/** Reward points, Indian grouping: 1,23,456.5 */
+export const pts = (n: number) => ptsFmt.format(n);
