@@ -1,41 +1,42 @@
-import { productUnverified, ruleFor, type Product } from "./rewards";
+import { earn, forexOf, productUnverified, type Leg, type Product } from "./rewards";
 
-export type Purchase = { amount: number; category: string; international: boolean };
+export type Purchase = { amount: number; category: string; merchant?: string; international: boolean };
 export type Advice = {
   productKey: string; label: string; unverified: boolean;
-  ruleCategory: string | null; rate: number; pointValue: number;
-  fullPoints: number; cap: number | null; capUsedBefore: number; points: number; capped: boolean;
-  value: number; markup: number; markupGst: number; net: number;
+  legs: Leg[];                 // each rule the purchase earned on, in order (merchant → category/default)
+  capUsedBefore: Record<string, number>;
+  points: number; pointValue: number; value: number;
+  forexPct: number | null;     // null = not confirmed, treated as 0
+  markup: number; markupGst: number; net: number;
+  forexUnknown: boolean;       // international purchase but the card's forex markup is not confirmed
 };
 
 export const FOREX_GST = 0.18;
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
-/** Points earned this calendar month per cap bucket, keyed `${productKey}|${ruleCategory}`. */
+/** Points earned this calendar month per cap bucket (see capKey). */
 export type CapUsage = Record<string, number>;
 
 /**
  * Net value of putting one purchase on each owned card:
- * points (capped by what is left of the monthly cap) × point value − forex markup − GST on markup (international only).
+ * points (merchant rule first, then category/default; caps shared by cap group, minus what this month used)
+ * × point value − forex markup − GST on markup (international only; unknown markup counts as 0).
  * Annual fees are excluded. Best first.
  */
 export function rankCards(p: Purchase, owned: Product[], used: CapUsage = {}): Advice[] {
   return owned.map((prod) => {
-    const rule = ruleFor(prod, p.category);
-    const rate = rule?.rate ?? 0;
-    const fullPoints = (p.amount * rate) / 100;
-    const capUsedBefore = rule ? used[`${prod.key}|${rule.category}`] ?? 0 : 0;
-    const room = rule?.cap == null ? Infinity : Math.max(0, rule.cap - capUsedBefore);
-    const points = r2(Math.min(fullPoints, room));
-    const value = r2(points * prod.pointValue);
-    const forexPct = (prod.rules.find((r) => r.category === "default") ?? prod.rules[0]).forexPct;
-    const markup = p.international ? r2((p.amount * forexPct) / 100) : 0;
+    const caps = new Map(Object.entries(used));
+    const legs = earn("", p.category, p.merchant ?? "", Math.round(p.amount * 100), [prod], caps);
+    const points = r2(legs.reduce((a, l) => a + l.points, 0));
+    const value = r2(legs.reduce((a, l) => a + l.value, 0));
+    const forexPct = forexOf(prod);
+    const markup = p.international ? r2((p.amount * (forexPct ?? 0)) / 100) : 0;
     const markupGst = r2(markup * FOREX_GST);
+    const capUsedBefore = Object.fromEntries(legs.filter((l) => l.capKey).map((l) => [l.capKey!, r2(used[l.capKey!] ?? 0)]));
     return {
-      productKey: prod.key, label: prod.product, unverified: productUnverified(prod),
-      ruleCategory: rule?.category ?? null, rate, pointValue: prod.pointValue,
-      fullPoints: r2(fullPoints), cap: rule?.cap ?? null, capUsedBefore: r2(capUsedBefore), points,
-      capped: points < r2(fullPoints), value, markup, markupGst, net: r2(value - markup - markupGst),
+      productKey: prod.key, label: prod.product, unverified: productUnverified(prod), legs, capUsedBefore,
+      points, pointValue: prod.pointValue, value, forexPct, markup, markupGst,
+      net: r2(value - markup - markupGst), forexUnknown: p.international && forexPct == null,
     };
   }).sort((a, b) => b.net - a.net || a.label.localeCompare(b.label));
 }

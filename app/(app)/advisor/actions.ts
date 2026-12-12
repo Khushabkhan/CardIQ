@@ -20,6 +20,7 @@ export async function interpret(text: string): Promise<{ status: AiStatus; value
 const input = z.object({
   amount: z.number().positive().max(1e9),
   category: z.enum(CATEGORIES),
+  merchant: z.string().max(80).optional(),
   international: z.boolean(),
 });
 
@@ -42,7 +43,7 @@ export async function advise(raw: unknown): Promise<AdviceResult> {
   const thisMonth = rewardEfficiency(data.txns.filter((t) => monthOf(t.date) === month), [], cardProduct);
   const used: CapUsage = {};
   for (const l of thisMonth.rows.flatMap((r) => r.actualLegs)) {
-    if (l.productKey) used[`${l.productKey}|${l.ruleCategory}`] = (used[`${l.productKey}|${l.ruleCategory}`] ?? 0) + l.points;
+    if (l.capKey) used[l.capKey] = (used[l.capKey] ?? 0) + l.points;
   }
   const rows = rankCards(p.data, data.ownedProducts, used);
   return { ok: true, rows, month, unverified: rows.some((r) => r.unverified) };

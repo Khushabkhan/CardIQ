@@ -110,3 +110,38 @@ describe("earnedValue", () => {
     expect(earnedValue([{ cardId: "c1", earned: 0 }], () => null)).toBe(0);
   });
 });
+
+describe("merchant rules and cap groups", () => {
+  // H: default 1; Shopping 2; merchant rules amazon 5 and swiggy 5 sharing ONE 100-point cap; Fuel 0.
+  const H = groupProducts([
+    row("H", "default", 1, 1), row("H", "Shopping", 2, 1), row("H", "Fuel", 0, 1),
+    { ...row("H", "Merchant: amazon", 5, 1, 100), merchantPattern: "amazon", capGroup: "h5" },
+    { ...row("H", "Merchant: swiggy", 5, 1, 100), merchantPattern: "swiggy", capGroup: "h5" },
+    { ...row("H", "Merchant: cult.fit", 5, 1, 100), merchantPattern: "cult.fit", capGroup: "h5" },
+  ])[0];
+
+  it("merchant beats category beats default; patterns ignore case and punctuation", () => {
+    expect(ruleFor(H, "Shopping", "AMAZON PAY")!.rate).toBe(5);
+    expect(ruleFor(H, "Shopping", "CROMA")!.rate).toBe(2);
+    expect(ruleFor(H, "Travel", "IRCTC")!.category).toBe("default");
+    expect(ruleFor(H, "Health", "CULT FIT")!.rate).toBe(5);
+    expect(ruleFor(H, "Merchant: amazon", "CROMA")!.category).toBe("default"); // a "Merchant: x" value is only a label
+  });
+
+  it("a 0% category rule blocks the default rate", () => {
+    const r = rewardEfficiency([tx("2026-10-01", 1000, "Fuel")], [H], {});
+    expect(r.rows[0].potentialValue).toBe(0);
+  });
+
+  it("rules in one cap group share one cap; overflow falls to the card's category/default rate", () => {
+    // Oct: Amazon ₹1,500 (Shopping) and Swiggy ₹1,000 (Food), both 5% in group h5 with a 100-point cap.
+    // Amazon first (bigger): 75 pts. Swiggy: 25 pts left → ₹500 at 5% (cap reached), ₹500 at default 1 = 5 pts.
+    // Total = 75 + 25 + 5 = 105 pts × ₹1 = ₹105.
+    const t1 = { ...tx("2026-10-01", 1500, "Shopping"), merchant: "AMAZON" };
+    const t2 = { ...tx("2026-10-02", 1000, "Food & Dining"), merchant: "SWIGGY" };
+    const r = rewardEfficiency([t1, t2], [H], {});
+    const food = r.rows.find((x) => x.category === "Food & Dining")!;
+    expect(food.bestLegs.map((l) => [l.spend, l.rate, l.points, l.capped])).toEqual([[500, 5, 25, true], [500, 1, 5, false]]);
+    expect(r.potential).toBe(105);
+  });
+});

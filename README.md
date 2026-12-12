@@ -14,6 +14,7 @@ Next.js (App Router) · TypeScript · Tailwind · Recharts · Supabase (auth, Po
    3. `supabase/migrations/0003_grants.sql` – table access for signed-in users
    4. `supabase/migrations/0004_categories.sql` – category checks
    5. `supabase/migrations/0005_rewards.sql` – owned cards, card ↔ product link, 3 more SAMPLE products
+   6. `supabase/migrations/0006_real_cards.sql` – real card catalog (7 cards, 4 issuers), merchant rules, shared caps
 3. `cp .env.example .env.local` and fill it in (never commit `.env.local`; it is gitignored).
 4. `pnpm dev` and open http://localhost:3000.
 

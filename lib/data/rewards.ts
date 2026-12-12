@@ -8,13 +8,16 @@ export const cardPvKey = (cardId: string) => `card:${cardId}`;
 /** Card rules as engine rows. */
 export async function loadRules(supabase: SupabaseClient): Promise<RuleRow[] | null> {
   const { data, error } = await supabase.from("card_rules")
-    .select("issuer, product, category, rate_points_per_100, point_value_rupees, monthly_cap_points, forex_markup_pct, verified_on, notes, version")
+    .select("issuer, product, category, rate_points_per_100, point_value_rupees, monthly_cap_points, forex_markup_pct, annual_fee, source_url, merchant_pattern, cap_group, verified_on, notes, version")
     .order("version", { ascending: false });
   if (error) return null;
   return (data ?? []).map((r) => ({
     issuer: r.issuer, product: r.product, category: r.category,
     rate: Number(r.rate_points_per_100), pointValue: Number(r.point_value_rupees),
-    cap: r.monthly_cap_points == null ? null : Number(r.monthly_cap_points), forexPct: Number(r.forex_markup_pct),
+    cap: r.monthly_cap_points == null ? null : Number(r.monthly_cap_points),
+    forexPct: r.forex_markup_pct == null ? null : Number(r.forex_markup_pct),
+    annualFee: r.annual_fee == null ? null : Number(r.annual_fee),
+    sourceUrl: r.source_url, merchantPattern: r.merchant_pattern, capGroup: r.cap_group,
     verifiedOn: r.verified_on, notes: r.notes,
   }));
 }
