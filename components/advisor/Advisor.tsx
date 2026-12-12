@@ -34,7 +34,7 @@ export function Advisor() {
         <label htmlFor="q" className="label">What are you buying?</label>
         <div className="flex flex-wrap gap-2">
           <input id="q" value={text} onChange={(e) => setText(e.target.value)} maxLength={300}
-            placeholder="₹80,000 laptop on Amazon" className="input min-w-0 flex-1" />
+            placeholder="₹80,000 laptop on Amazon" className="input min-w-0 flex-1 basis-full sm:basis-auto" />
           <button className="btn" disabled={pending || !text.trim()}>{pending && !form ? "Reading…" : "Read"}</button>
           <button type="button" className="btn-ghost" onClick={() => { setForm({ amount: null, category: "Other", merchant: "", international: false }); setNote("Fill in the details."); }}>
             Enter manually

@@ -16,7 +16,8 @@ export function templateFor(f: Facts): string {
 }
 
 export const fillTemplate = (tpl: string, f: Facts) =>
-  tpl.replace(/\{(\w+)\}/g, (_, k: string) => f[k] ?? "");
+  tpl.replace(/\{(\w+)\}/g, (_, k: string) => f[k] ?? "")
+    .replace(/\b(an?) (an?) /gi, "$2 "); // a reworded "a {change}" + "a decrease…" must not read "a a"
 
 const PLACEHOLDER = /\{(\w+)\}/g;
 // Anything that could state or imply a figure or a direction must come from a placeholder.

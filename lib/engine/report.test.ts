@@ -227,3 +227,10 @@ describe("narrative guards", () => {
     expect(none.topCategory).toBe("");
   });
 });
+
+describe("fillTemplate", () => {
+  it("does not double the article before a fact that starts with one", () => {
+    expect(fillTemplate("This is a {change} from {prev}.", { change: "a decrease of 29.3%", prev: "October" }))
+      .toBe("This is a decrease of 29.3% from October.");
+  });
+});

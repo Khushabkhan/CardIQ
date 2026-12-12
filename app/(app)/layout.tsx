@@ -32,7 +32,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
             Card<span className="text-accent">IQ</span>
           </Link>
           {/* Mobile: links get their own full-width row below the brand and actions. */}
-          <ul className="order-last flex w-full gap-4 overflow-x-auto text-sm sm:order-none sm:w-auto sm:flex-1">
+          <ul className="order-last flex w-full flex-wrap gap-x-4 gap-y-2 text-sm sm:order-none sm:w-auto sm:flex-1">
             {NAV.map((n) => (
               <li key={n.href} className="shrink-0">
                 <Link href={n.href} className="text-muted hover:text-fg">{n.label}</Link>
