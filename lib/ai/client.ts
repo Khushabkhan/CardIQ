@@ -1,3 +1,4 @@
+import "server-only";
 import { AnthropicBedrock } from "@anthropic-ai/bedrock-sdk";
 
 export type AiRequest = { system: string; user: string; maxTokens: number };
