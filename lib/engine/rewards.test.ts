@@ -8,7 +8,7 @@ import type { ReportTxn } from "./spend";
 
 const row = (product: string, category: string, rate: number, pointValue: number, cap: number | null = null,
   verifiedOn: string | null = "2026-11-01", notes: string | null = null): RuleRow =>
-  ({ issuer: "SAMPLE", product, category, rate, pointValue, cap, verifiedOn, notes });
+  ({ issuer: "SAMPLE", product, category, rate, pointValue, cap, verifiedOn, notes, forexPct: 3.5 });
 
 // A: 10 pts/₹100 on food (cap 1000), 2 default, 0 on fuel. D: 20 pts/₹100 on food (cap 500), 1 default.
 // E: only a Fuel rule, no default.

@@ -8,13 +8,13 @@ export const cardPvKey = (cardId: string) => `card:${cardId}`;
 /** Card rules as engine rows. */
 export async function loadRules(supabase: SupabaseClient): Promise<RuleRow[] | null> {
   const { data, error } = await supabase.from("card_rules")
-    .select("issuer, product, category, rate_points_per_100, point_value_rupees, monthly_cap_points, verified_on, notes, version")
+    .select("issuer, product, category, rate_points_per_100, point_value_rupees, monthly_cap_points, forex_markup_pct, verified_on, notes, version")
     .order("version", { ascending: false });
   if (error) return null;
   return (data ?? []).map((r) => ({
     issuer: r.issuer, product: r.product, category: r.category,
     rate: Number(r.rate_points_per_100), pointValue: Number(r.point_value_rupees),
-    cap: r.monthly_cap_points == null ? null : Number(r.monthly_cap_points),
+    cap: r.monthly_cap_points == null ? null : Number(r.monthly_cap_points), forexPct: Number(r.forex_markup_pct),
     verifiedOn: r.verified_on, notes: r.notes,
   }));
 }

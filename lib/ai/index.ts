@@ -4,3 +4,4 @@ export { redact } from "./redact";
 export { callJson } from "./json";
 export { getAiCall, type AiCall } from "./client";
 export { writeNarrative } from "./narrative";
+export { interpretPurchase, type Interpretation } from "./purchase";

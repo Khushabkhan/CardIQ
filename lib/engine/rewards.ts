@@ -3,7 +3,7 @@ import { isSpend, monthOf, paise, rupees, type ReportTxn } from "./spend";
 /** One card_rules row. rate = points per ₹100; cap = monthly points cap for this row (null = no cap). */
 export type RuleRow = {
   issuer: string; product: string; category: string;
-  rate: number; pointValue: number; cap: number | null;
+  rate: number; pointValue: number; cap: number | null; forexPct: number;
   verifiedOn: string | null; notes: string | null;
 };
 export type Product = { key: string; issuer: string; product: string; rules: RuleRow[]; pointValue: number };

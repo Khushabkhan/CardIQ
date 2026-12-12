@@ -1,3 +1,4 @@
+import { interpretPurchase } from "./purchase";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { redact } from "./redact";
@@ -130,5 +131,25 @@ describe("writeNarrative keeps every figure", async () => {
     const call = vi.fn().mockResolvedValue('{"text":"In {month} you spent {spend}. There was a change."}');
     const r = await writeNarrative("In {month} you spent {spend}, {change}.", facts, { call });
     expect(r).toEqual({ text: "In Nov you spent ₹1.00, down 5.0%.", aiWorded: false });
+  });
+});
+
+describe("interpretPurchase", () => {
+  it("validates the model reply and redacts input", async () => {
+    let sent = "";
+    const call = async (r: { user: string }) => {
+      sent = r.user;
+      return '{"amount":80000,"category":"Shopping","merchant":"Amazon","international":false}';
+    };
+    const r = await interpretPurchase("₹80,000 laptop on Amazon, card 4111 1111 1111 1111", { call });
+    expect(r).toEqual({ status: "ok", value: { amount: 80000, category: "Shopping", merchant: "Amazon", international: false } });
+    expect(sent).not.toMatch(/4111/);
+  });
+  it("falls back to a manual guess when AI is unavailable or invalid", async () => {
+    expect(await interpretPurchase("Rs 2,500 shoes", { call: null }))
+      .toEqual({ status: "unavailable", value: { amount: 2500, category: "Other", merchant: "", international: false } });
+    const bad = await interpretPurchase("Rs 3,000 dinner", { call: async () => '{"amount":"lots"}' });
+    expect(bad.status).toBe("error");
+    expect(bad.value.amount).toBe(3000);
   });
 });
